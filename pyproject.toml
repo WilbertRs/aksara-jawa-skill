@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aksara-jawa-skill"
+version = "0.1.0"
+description = "Transliterasi Latin <-> Aksara Jawa, validator Unicode, dan formatter Tembang Macapat untuk AI Agent"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "aksara-jawa-skill contributors" }]
+keywords = ["aksara jawa", "javanese", "transliteration", "macapat", "nlp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+    "pillow>=10.0.0",
+    "numpy>=1.24.0",
+    "opencv-python-headless>=4.8.0",
+    "uharfbuzz>=0.37.0",
+    "freetype-py>=2.4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+onnx = ["onnxruntime>=1.17.0"]
+
+[project.scripts]
+aksara = "aksara_jawa.cli:main"
+
+[tool.setuptools]
+packages = ["aksara_jawa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
