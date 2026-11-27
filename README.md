@@ -31,7 +31,16 @@ Contoh prompt:
 
 ## Model OCR ONNX (opsional)
 
-Latih model ringan di Google Colab (GPU T4):
+Model OCR v1 tersedia sebagai aset GitHub Release **v0.1.0** — CRNN + CTC INT8
+ONNX, CER 4,61%, dilatih dengan 4 font Unicode Aksara Jawa. Pasang tanpa
+melatih ulang:
+
+```bash
+aksara ocr install-model --url https://github.com/WilbertRs/aksara-jawa-skill/releases/download/v0.1.0/aksara_ocr_model.zip
+aksara ocr read foto.jpg --engine onnx
+```
+
+Ingin melatih sendiri? Latih model ringan di Google Colab (GPU T4):
 
 1. Buka `training/train_aksara_ocr_colab.ipynb`, isi `REPO_URL` bila perlu, lalu **Run all**.
 2. Notebook menghasilkan `aksara_ocr_int8_bundle.zip` (model + `vocab.json`).
@@ -228,7 +237,8 @@ aksara ocr verify foto.jpg --candidate "sega sate" --out diff.png
    agent membaca tiap baris lalu memanggil `ocr verify`; `onnx` memakai model
    `~/.cache/aksara-jawa/aksara_ocr_int8.onnx` (env `AKSARA_OCR_MODEL`) dengan
    input `[1, 1, 64, W]` grayscale `[-1, 1]`, CTC decoder, dan `vocab.json`.
-   Model ONNX belum disertakan pada fase ini.
+   Model ONNX v1 dapat dipasang dari GitHub Release v0.1.0 (lihat bagian
+   Model OCR ONNX).
 
 ## Kode validator
 
@@ -245,7 +255,7 @@ Warning: `W001` `ꦫꦼ` → `ꦉ`, `W002` `ꦭꦼ` → `ꦊ`, `W003` angka tanp
 - Teks aksara tidak menyimpan batas kata, sehingga `decode()` atas scriptio continua menghasilkan Latin tanpa spasi.
 - Leksikon adalah korpus seed yang dapat diperluas (`--extra`), bukan kamus otoritatif.
 - Pillow wheel di lingkungan ini tidak membawa libraqm; shaping memakai `uharfbuzz` langsung (hasil shaping setara). `scripts/fetch_fonts.py` mengunduh **dan memvalidasi** 4 font (Noto Sans Regular/Bold/SemiBold + Tuladha Jejeg); font non-Unicode otomatis ditolak, font pihak ketiga bisa lewat `--fonts-dir`. Noto Serif Javanese tidak tersedia di mirror resmi.
-- Slot ONNX belum menyertakan model secara default; latih lewat notebook Colab lalu pasang dengan `aksara ocr install-model`. Jalur ini diuji dengan mock session.
+- Model ONNX tidak dibundel di paket pip; pasang `aksara_ocr_model.zip` dari GitHub Release v0.1.0 dengan `aksara ocr install-model --url ...`, atau latih sendiri lewat notebook Colab. Jalur ONNX diuji dengan mock session dan smoke test lokal.
 
 ## Test
 

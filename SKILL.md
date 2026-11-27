@@ -181,6 +181,8 @@ Gunakan `validate` sebelum menampilkan Unicode yang berasal dari sumber luar.
 aksara render "<unicode>" --out hasil.png [--font-size 64]
 aksara ocr prep "<image>" --out-dir /tmp/ocr
 aksara ocr install-model --from-file model.zip
+# atau unduh model rilis v0.1.0
+aksara ocr install-model --url https://github.com/WilbertRs/aksara-jawa-skill/releases/download/v0.1.0/aksara_ocr_model.zip
 aksara --version
 ```
 
