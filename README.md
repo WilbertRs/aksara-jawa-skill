@@ -244,7 +244,7 @@ Warning: `W001` `ꦫꦼ` → `ꦉ`, `W002` `ꦭꦼ` → `ꦊ`, `W003` angka tanp
 - Kata yang berakhir dengan pangkon (konsonan mati) lalu titik: titik ditulis `꧈` sesuai aturan pangkon + titik.
 - Teks aksara tidak menyimpan batas kata, sehingga `decode()` atas scriptio continua menghasilkan Latin tanpa spasi.
 - Leksikon adalah korpus seed yang dapat diperluas (`--extra`), bukan kamus otoritatif.
-- Pillow wheel di lingkungan ini tidak membawa libraqm; shaping memakai `uharfbuzz` langsung (hasil shaping setara). Font diunduh oleh `scripts/fetch_fonts.py` (Regular + Bold; font pihak ketiga bisa lewat `--fonts-dir`).
+- Pillow wheel di lingkungan ini tidak membawa libraqm; shaping memakai `uharfbuzz` langsung (hasil shaping setara). `scripts/fetch_fonts.py` mengunduh **dan memvalidasi** 4 font (Noto Sans Regular/Bold/SemiBold + Tuladha Jejeg); font non-Unicode otomatis ditolak, font pihak ketiga bisa lewat `--fonts-dir`. Noto Serif Javanese tidak tersedia di mirror resmi.
 - Slot ONNX belum menyertakan model secara default; latih lewat notebook Colab lalu pasang dengan `aksara ocr install-model`. Jalur ini diuji dengan mock session.
 
 ## Test
@@ -253,4 +253,4 @@ Warning: `W001` `ꦫꦼ` → `ꦉ`, `W002` `ꦭꦼ` → `ꦊ`, `W003` angka tanp
 pytest -v
 ```
 
-360 test mencakup carakan, pasangan, gugus konsonan, pa cerek/nga lelet, wyanjana, murda, swara, rekan, angka, tanda baca, scriptio continua, round-trip, validator, Macapat, disambiguasi/kamus, renderer HarfBuzz, line slicing OCR, repair Unicode, homoglyph hints, slot ONNX, generator dataset sintetis, validitas notebook Colab, `install-model`, SKILL.md, dan kontrak JSON CLI.
+365 test mencakup carakan, pasangan, gugus konsonan, pa cerek/nga lelet, wyanjana, murda, swara, rekan, angka, tanda baca, scriptio continua, round-trip, validator, Macapat, disambiguasi/kamus, renderer HarfBuzz, validasi multi-font, line slicing OCR, repair Unicode, homoglyph hints, slot ONNX, generator dataset sintetis, validitas notebook Colab, `install-model`, SKILL.md, dan kontrak JSON CLI.

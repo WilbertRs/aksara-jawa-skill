@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import subprocess
 import sys
@@ -20,6 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "SKILL.md"
 NOTEBOOK = ROOT / "training" / "train_aksara_ocr_colab.ipynb"
 SYNTH = ROOT / "scripts" / "synth_gen.py"
+
+_FETCH_SPEC = importlib.util.spec_from_file_location(
+    "fetch_fonts_script", ROOT / "scripts" / "fetch_fonts.py"
+)
+fetch_fonts = importlib.util.module_from_spec(_FETCH_SPEC)
+assert _FETCH_SPEC.loader is not None
+_FETCH_SPEC.loader.exec_module(fetch_fonts)
 
 
 def _run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -74,6 +82,49 @@ def test_skill_golden_rules() -> None:
     assert "[M:" in text
     assert "ready_to_encode" in text
     assert "ocr verify" in text
+
+
+# ---------------------------------------------------------------------------
+# Validasi font multi-family
+# ---------------------------------------------------------------------------
+def test_fetch_fonts_daftar_font() -> None:
+    assert "TuladhaJejeg-Regular.ttf" in fetch_fonts.FONTS
+    assert "NotoSansJavanese-SemiBold.ttf" in fetch_fonts.FONTS
+    assert "NotoSansJavanese-Regular.ttf" in fetch_fonts.FONTS
+
+
+def test_validate_font_valid() -> None:
+    result = fetch_fonts.validate_javanese_font(
+        ROOT / "assets" / "fonts" / "TuladhaJejeg-Regular.ttf"
+    )
+    assert result["valid"] is True
+    assert result["missing_codepoints"] == []
+    assert result["notdef_glyphs"] == 0
+    assert result["ink_pixels"] > 0
+
+
+def test_semua_font_aset_valid() -> None:
+    fonts = sorted((ROOT / "assets" / "fonts").glob("*.ttf"))
+    assert len(fonts) >= 3
+    for font in fonts:
+        result = fetch_fonts.validate_javanese_font(font)
+        assert result["valid"] is True, (font.name, result["reason"])
+        assert result["missing_codepoints"] == []
+        assert result["ink_pixels"] >= fetch_fonts.MIN_INK_PIXELS
+
+
+def test_validate_menolak_non_font(tmp_path: Path) -> None:
+    bad = tmp_path / "bukan-font.ttf"
+    bad.write_bytes(b"bukan font" * 3000)
+    result = fetch_fonts.validate_javanese_font(bad)
+    assert result["valid"] is False
+    assert result["reason"]
+
+
+def test_notebook_mengarah_ke_repo() -> None:
+    text = NOTEBOOK.read_text(encoding="utf-8")
+    assert "https://github.com/WilbertRs/aksara-jawa-skill.git" in text
+    assert "scripts/fetch_fonts.py" in text
 
 
 # ---------------------------------------------------------------------------
