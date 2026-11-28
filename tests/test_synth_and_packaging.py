@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "SKILL.md"
 NOTEBOOK = ROOT / "training" / "train_aksara_ocr_colab.ipynb"
 SYNTH = ROOT / "scripts" / "synth_gen.py"
+TRAIN = ROOT / "scripts" / "train_ocr.py"
 
 _FETCH_SPEC = importlib.util.spec_from_file_location(
     "fetch_fonts_script", ROOT / "scripts" / "fetch_fonts.py"
@@ -281,6 +282,56 @@ def test_notebook_memuat_komponen_kunci() -> None:
         "64",
     ):
         assert needle in text
+
+
+# ---------------------------------------------------------------------------
+# Skrip training lokal
+# ---------------------------------------------------------------------------
+def test_train_ocr_skrip_valid_sintaks() -> None:
+    source = TRAIN.read_text(encoding="utf-8")
+    ast.parse(source)
+    assert "def main(" in source
+    assert 'if __name__ == "__main__":' in source
+    assert "persistent_workers" in source
+
+
+def test_train_ocr_impor_atas_hanya_stdlib() -> None:
+    allowed = {
+        "__future__",
+        "argparse",
+        "contextlib",
+        "json",
+        "os",
+        "random",
+        "shutil",
+        "sys",
+        "time",
+        "zipfile",
+        "pathlib",
+    }
+    tree = ast.parse(TRAIN.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                assert alias.name.split(".")[0] in allowed, alias.name
+        elif isinstance(node, ast.ImportFrom) and node.level == 0:
+            module = (node.module or "").split(".")[0]
+            assert module in allowed, node.module
+
+
+def test_train_ocr_help_tanpa_torch() -> None:
+    proc = _run("scripts/train_ocr.py", "--help")
+    assert proc.returncode == 0, proc.stderr
+    for flag in (
+        "--train-dir",
+        "--val-dir",
+        "--epochs",
+        "--batch-size",
+        "--lr",
+        "--out-zip",
+    ):
+        assert flag in proc.stdout
+    assert "Traceback" not in proc.stderr
 
 
 # ---------------------------------------------------------------------------

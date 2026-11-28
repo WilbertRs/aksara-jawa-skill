@@ -40,7 +40,28 @@ aksara ocr install-model --url https://github.com/WilbertRs/aksara-jawa-skill/re
 aksara ocr read foto.jpg --engine onnx
 ```
 
-Ingin melatih sendiri? Latih model ringan di Google Colab (GPU T4):
+Ingin melatih sendiri? Ada dua jalur.
+
+**Lokal dengan GPU NVIDIA (disarankan untuk RTX 5060 / GTX 1660 Super):**
+
+```bash
+pip install -e ".[train]"
+python scripts/synth_gen.py --samples 50000 --out-dir data/train --seed 42
+python scripts/synth_gen.py --samples 5000 --out-dir data/val --seed 43
+python scripts/train_ocr.py --train-dir data/train --val-dir data/val \
+    --epochs 20 --batch-size 64 --lr 1e-3 \
+    --out-zip aksara_ocr_model_v2.zip
+aksara ocr install-model --from-file aksara_ocr_model_v2.zip
+```
+
+Skrip ini memakai arsitektur CRNN+CTC yang sama dengan notebook, ditambah
+mixed precision FP16 (`torch.amp.autocast` + `GradScaler`), DataLoader paralel
+(`--num-workers 4`), dan ekspor ONNX FP32 → INT8 serta uji inferensi otomatis.
+Artefak tersimpan di `runs/ocr_v2/`. Pada kartu 6 GB (GTX 1660 Super) turunkan
+`--batch-size` ke 32/16 bila kehabisan memori. RTX 50-series (Blackwell,
+sm_120) membutuhkan wheel PyTorch CUDA 12.8+.
+
+**Google Colab (GPU T4):**
 
 1. Buka `training/train_aksara_ocr_colab.ipynb`, isi `REPO_URL` bila perlu, lalu **Run all**.
 2. Notebook menghasilkan `aksara_ocr_int8_bundle.zip` (model + `vocab.json`).
