@@ -31,14 +31,17 @@ Contoh prompt:
 
 ## Model OCR ONNX (opsional)
 
-Model OCR v1 tersedia sebagai aset GitHub Release **v0.1.0** — CRNN + CTC INT8
-ONNX, CER 4,61%, dilatih dengan 4 font Unicode Aksara Jawa. Pasang tanpa
-melatih ulang:
+Model OCR terbaru tersedia sebagai aset GitHub Release **v0.2.0** — CRNN + CTC
+INT8 ONNX (`aksara_ocr_int8.onnx` + `vocab.json`), dilatih dengan 4 font Unicode
+Aksara Jawa. Formatnya sama dengan v0.1.0, jadi bisa dipasang sebagai pengganti
+langsung. Pasang tanpa melatih ulang:
 
 ```bash
-aksara ocr install-model --url https://github.com/WilbertRs/aksara-jawa-skill/releases/download/v0.1.0/aksara_ocr_model.zip
+aksara ocr install-model --url https://github.com/WilbertRs/aksara-jawa-skill/releases/download/v0.2.0/aksara_ocr_model.zip
 aksara ocr read foto.jpg --engine onnx
 ```
+
+Model v1 (CER 4,61%) tetap tersedia di release **v0.1.0**.
 
 Ingin melatih sendiri? Ada dua jalur.
 
@@ -258,8 +261,8 @@ aksara ocr verify foto.jpg --candidate "sega sate" --out diff.png
    agent membaca tiap baris lalu memanggil `ocr verify`; `onnx` memakai model
    `~/.cache/aksara-jawa/aksara_ocr_int8.onnx` (env `AKSARA_OCR_MODEL`) dengan
    input `[1, 1, 64, W]` grayscale `[-1, 1]`, CTC decoder, dan `vocab.json`.
-   Model ONNX v1 dapat dipasang dari GitHub Release v0.1.0 (lihat bagian
-   Model OCR ONNX).
+   Model ONNX terbaru dapat dipasang dari GitHub Release v0.2.0 (model v1
+   tetap tersedia di v0.1.0; lihat bagian Model OCR ONNX).
 
 ## Kode validator
 
@@ -276,7 +279,7 @@ Warning: `W001` `ꦫꦼ` → `ꦉ`, `W002` `ꦭꦼ` → `ꦊ`, `W003` angka tanp
 - Teks aksara tidak menyimpan batas kata, sehingga `decode()` atas scriptio continua menghasilkan Latin tanpa spasi.
 - Leksikon adalah korpus seed yang dapat diperluas (`--extra`), bukan kamus otoritatif.
 - Pillow wheel di lingkungan ini tidak membawa libraqm; shaping memakai `uharfbuzz` langsung (hasil shaping setara). `scripts/fetch_fonts.py` mengunduh **dan memvalidasi** 4 font (Noto Sans Regular/Bold/SemiBold + Tuladha Jejeg); font non-Unicode otomatis ditolak, font pihak ketiga bisa lewat `--fonts-dir`. Noto Serif Javanese tidak tersedia di mirror resmi.
-- Model ONNX tidak dibundel di paket pip; pasang `aksara_ocr_model.zip` dari GitHub Release v0.1.0 dengan `aksara ocr install-model --url ...`, atau latih sendiri lewat notebook Colab. Jalur ONNX diuji dengan mock session dan smoke test lokal.
+- Model ONNX tidak dibundel di paket pip; pasang `aksara_ocr_model.zip` dari GitHub Release v0.2.0 dengan `aksara ocr install-model --url ...`, atau latih sendiri lewat notebook Colab. Jalur ONNX diuji dengan mock session dan smoke test lokal.
 
 ## Test
 
