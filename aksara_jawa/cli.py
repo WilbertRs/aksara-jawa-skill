@@ -14,7 +14,7 @@ from .validator import validate as validate_text
 
 __all__ = ["main", "build_parser"]
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 def _dump(payload: dict, pretty: bool = False) -> None:

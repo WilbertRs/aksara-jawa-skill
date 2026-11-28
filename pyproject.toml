@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aksara-jawa-skill"
-version = "0.1.0"
+version = "0.2.0"
 description = "Transliterasi Latin <-> Aksara Jawa, validator Unicode, dan formatter Tembang Macapat untuk AI Agent"
 readme = "README.md"
 requires-python = ">=3.10"

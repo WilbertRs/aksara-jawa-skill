@@ -8,7 +8,7 @@ from .engine import DecodeResult, EncodeResult, decode, encode
 from .macapat import PUPUH, check_metrum, count_syllables, format_macapat, last_vowel
 from .validator import ERROR_CODES, WARNING_CODES, ValidationReport, validate
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "DEFAULT_STANDARD",
